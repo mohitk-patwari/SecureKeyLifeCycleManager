@@ -1,0 +1,87 @@
+1. Activate Your Virtual Environment (PowerShell)
+$ .\venv\Scripts\Activate.ps1
+
+- Activates your Python virtual environment so packages like cryptography, cffi, and your project dependencies work correctly.
+
+2. Install Required Python Dependencies
+$ pip install cryptography pyopenssl cffi
+
+- Installs the cryptography library used for RSA and AES operations.
+- Installs cffi which fixes the _cffi_backend error you encountered.
+- Ensures AES-GCM (AESGCM) and RSA-OAEP are supported.
+
+3. Run the Main CLI Help Menu
+$ python main.py -h
+
+- {generate, list, retrieve, rotate, meta, demo-encrypt, demo-decrypt}
+
+4. Generate a New AES Key (RSA-Wrapped)
+python main.py generate
+
+- creates a new 256-bit AES key
+- Wraps it using your RSA public key
+- Stores wrapped key + metadata in keystore.json
+
+5. List All Stored Keys
+$ python main.py list
+
+- Displays all stored key IDs from keystore.json.
+
+6. Retrieve and Unwrap an AES Key
+$ python main.py retrieve --key-id <your-key-id>
+
+- Prompts for the RSA private key passphrase
+- Decrypts the wrapped AES key
+- Loads it temporarily into memory
+
+7. Rotate a Key (Old → New)
+$ python main.py rotate --old-key-id <your-old-key-id>
+
+- Generates a new AES key
+- Marks old key as:
+    revoked_at
+    rotated_to
+- Updates audit_log
+
+8. View Metadata for a Specific Key
+$ python main.py meta --key-id <your-key-id>
+
+- Shows metadata without exposing the wrapped key.
+
+9. Demo: Encrypt Sample Text Using a Key
+$  python main.py demo-encrypt --key-id <your-key-id> --text "hello secret"
+
+- Unwraps AES key using RSA private key
+- Encrypts your plaintext using AES-GCM
+- Returns base64 encoded (nonce + ciphertext)
+
+10. Demo: Decrypt the Encrypted Base64 Blob
+$ python main.py demo-decrypt --key-id <your-key-id> --blob "<base64 blob>"
+- Unwraps the AES key
+- Extracts nonce + ciphertext
+- Performs AES-GCM decryption
+
+11. If You Ever Need to Clear Old Virtual Environment
+$ Remove-Item -Recurse -Force .\venv\
+
+- Removes the environment so you can recreate it cleanly.
+
+12. for Clean & Reset Keystore
+$ Remove-Item .\keystore.json
+
+- Deletes your keystore so you can start fresh.
+- Useful during testing and debugging.
+
+Purpose	Command
+Activate venv	        .\venv\Scripts\Activate.ps1
+Install dependencies	pip install cryptography pyopenssl cffi
+Show CLI help	        python main.py -h
+Generate AES key	    python main.py generate
+List keys	            python main.py list
+Retrieve key	        python main.py retrieve --key-id <id>
+Rotate key	            python main.py rotate --old-key-id <id>
+Show metadata	        python main.py meta --key-id <id>
+Encrypt demo	        python main.py demo-encrypt --key-id <id> --text "..."
+Decrypt demo	        python main.py demo-decrypt --key-id <id> --blob "..."
+Reset venv	            Remove-Item -Recurse -Force .\venv\
+Reset keystore	        Remove-Item .\keystore.json

@@ -1,0 +1,34 @@
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install --upgrade pip
+pip install cryptography
+pip freeze > requirements.txt
+
+
+--
+$ python main.py retrieve --key-id key123
+inside the main:
+    aes_key = manager.retrieve_and_decrypt_aes_key(key_id, prompt_passphrase_bytes)
+    PRINTS: AES key successfully retrieved (in-memory).
+
+After using it, you must wipe it from memory:
+$ del aes_key
+
+--
+$ python main.py rotate --old-key-id <old_id>    
+
+old_id = abc123
+
+(1) Generate a NEW AES key
+- 256-bit AES key
+- Wrapped (encrypted) using the RSA public key
+- Stored securely in keystore.json
+
+(2) Update the OLD key's metadata
+"rotated_to": "<new_key_id>",
+"revoked_at": "<timestamp>"
+The old AES key is not deleted — it remains for decrypting historical data.
+
+(3) Append an audit log entry
+
+RSA private key passphrase:CnsProject@2025StrongKey!
